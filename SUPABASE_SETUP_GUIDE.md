@@ -103,25 +103,20 @@ about `VITE_SUPABASE_URL is undefined`, re-check step 4a and restart
 
 ---
 
-## 6. Keep-alive workflow — what it does & how to check it
+## 6. Heartbeat workflow: what it does and how to check it
 
-The file `.github/workflows/supabase-keepalive.yml` runs automatically **every
-6 hours** and pings your Supabase project with a small `SELECT` query. This
-prevents Supabase's free tier from auto-pausing your project after 7 days of
-inactivity.
+`.github/workflows/supabase-keepalive.yml` ("Supabase Heartbeat") runs at 04:17
+and 16:17 UTC. Each run writes a small file to the private `heartbeat` Storage
+bucket, confirms it, deletes older heartbeat files and reads one row from
+`investment_plans`. It needs the `SUPABASE_URL` and
+`SUPABASE_SERVICE_ROLE_KEY` Actions secrets. Never put the service role key in
+`.env` or website code.
 
-**To check it's running:**
+To check it, open **Actions → Supabase Heartbeat** (**Run workflow** starts one
+now). Any error makes the run red, and GitHub notifies the owner.
 
-1. On GitHub, click the **Actions** tab of the repo.
-2. In the sidebar, click **Supabase Keep-Alive**.
-3. You should see runs appearing every 6 hours with green checkmarks
-   (the first one will appear within a few hours of you enabling the
-   workflow — you can also click **Run workflow** to trigger one manually
-   right now).
-
-If a run ever fails (yellow warning), it will **not** break your repo — it
-just logs the failure. Open the run and read the log to see why (usually a
-typo in a secret).
+`Repo Activity Keep-Alive` commits a timestamp monthly so GitHub does not
+disable the schedule.
 
 ---
 
