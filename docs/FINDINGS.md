@@ -24,3 +24,23 @@
 5. **Key / RLS limitations:** It used `SUPABASE_ANON_KEY` (subject to RLS and unable to manage private buckets) rather than `SUPABASE_SERVICE_ROLE_KEY`.
 6. **Peak-hour cron & no retries:** It used `cron: '0 */6 * * *'` (top of the hour, prone to GitHub Actions scheduling delays) and had no retry/backoff logic for transient failures.
 7. **Expired historical logs:** Logs for the final September 2026 run (`36565007656`) returned HTTP 410 (exceeded GitHub's 90-day retention window), so we cannot inspect whether the September runs hit `investment_plans` or fell through to the false-positive fallback.
+
+## 2026-12-31T13:45:30Z — Live GitHub Actions verification & Storage list API fix
+
+### `sb_secret_...` Key Compatibility
+- Confirmed via GitHub Actions that sending `SUPABASE_SERVICE_ROLE_KEY` (detected as `key_style=sb-secret`) in the `apikey` header **only** (without `Authorization: Bearer`) works across all Storage API endpoints (`/storage/v1/bucket`, `/storage/v1/object`, `/storage/v1/object/list`, `DELETE /storage/v1/object`) and PostgREST (`/rest/v1/investment_plans`).
+- The Supabase project is currently **awake and reachable** (not paused).
+
+### Storage List Bug Caught & Fixed During Verification
+- First manual dispatch (run `52975321999`) successfully created the private `heartbeat` bucket and uploaded `heartbeat-20261231T134347Z-52975321999.txt` (HTTP 200), then correctly failed at step `[3/4]` because `/storage/v1/object/list/heartbeat` received `"prefix": "heartbeat-"` (which Supabase treats as a folder path, returning 0 objects).
+- Fixed in commit `6b9804b` to send `"prefix": ""` with `"search": "heartbeat-"`, and also parsed the `DELETE` JSON response to confirm the exact number of deleted objects.
+
+### Verified Passing Runs
+- **Repo Activity Keep-Alive** (workflow `475696464`): manual dispatch passed, committed `2e9350e` to `.github/keepalive/last-keepalive.txt` with `[skip ci]`, proving `permissions: contents: write` works with the repository settings.
+- **Supabase Heartbeat** (workflow `315745477`, run `52975418881`): **SUCCESS** (`conclusion: success`).
+  - `[1/4]` Verified private bucket `heartbeat` (`private=true`).
+  - `[2/4]` Uploaded `heartbeat-20261231T134429Z-52975418881.txt` (94 bytes, HTTP 200, `key_present=True`, `id_present=True`).
+  - `[3/4]` Listed bucket root and confirmed object exists (`total_listed=2`, `created_at=2026-12-31T13:44:29.622Z`), then deleted `1` older heartbeat file (`requested=1`, removing the file from run `52975321999`).
+  - `[4/4]` Read `public.investment_plans?select=id&limit=1` via PostgREST (HTTP 200, `rows_returned=1`).
+  - Zero keys, URLs, or user data were printed.
+  - Note: GitHub Pages deploys solely from `gh-pages` (`legacy`), so commits to `main` did not trigger a site redeploy.
