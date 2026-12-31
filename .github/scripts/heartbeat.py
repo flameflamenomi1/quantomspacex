@@ -259,7 +259,7 @@ print(f"PASS PostgREST read succeeded (HTTP {r_status}, table={TABLE}, rows_retu
 
 print("---")
 print(
-    f"HEARTBEAT_OK ts={ts_iso} storage_bucket_private=true "
+    f"::notice title=Supabase Heartbeat::HEARTBEAT_OK ts={ts_iso} storage_bucket_private=true "
     f"storage_write_verified=true storage_cleanup_deleted={deleted_count} "
     f"rest_table={TABLE} rest_rows_returned={len(rows)}"
 )
