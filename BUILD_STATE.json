@@ -10,11 +10,13 @@
     "Verified live Supabase project is awake; created private 'heartbeat' bucket, uploaded timestamped file, confirmed via Storage list, pruned older heartbeat file, and executed SELECT on public.investment_plans (run 52975418881: success).",
     "Added monthly .github/workflows/repo-keepalive.yml ('23 3 1 * *' + workflow_dispatch) updating .github/keepalive/last-keepalive.txt with [skip ci] to prevent GitHub 60-day schedule auto-disable on this public repo; verified push succeeded (commit 2e9350e).",
     "Created host-frontend/index.html placeholder (not part of the live site), docs/BUILD_PROMPT.md (redacted), and append-only docs/FINDINGS.md.",
-    "Moved heartbeat to .github/scripts/heartbeat.py, added unit tests and Heartbeat Tests workflow, fixed upload retry and partial-cleanup handling, updated setup guide section 6; verified on Actions (run 52977409910)."
+    "Moved heartbeat to .github/scripts/heartbeat.py, added unit tests and Heartbeat Tests workflow, fixed upload retry and partial-cleanup handling, updated setup guide section 6; verified on Actions (run 52977409910).",
+    "Re-verified: unit tests pass, git history has none of the task credentials, manual heartbeat run 53041649025 succeeded; removed committed __pycache__."
   ],
   "next_steps": [
-    "Owner should revoke the temporary GitHub PAT.",
-    "Check that a scheduled (not manual) Supabase Heartbeat run appears after 04:17 or 16:17 UTC."
+    "Owner: revoke the GitHub PAT.",
+    "Owner: after 1 January 2027, confirm a run with event 'schedule' appears under Actions > Supabase Heartbeat; if none, dispatch manually and investigate.",
+    "Optional: rotate the Supabase secret key (it was shared in a text file) and update the SUPABASE_SERVICE_ROLE_KEY Actions secret."
   ],
   "decisions": [
     "Replaced .github/workflows/supabase-keepalive.yml in place and re-enabled workflow ID 315745477 so only one Supabase heartbeat workflow exists in both git and the GitHub Actions UI.",
@@ -27,14 +29,14 @@
     "x-upsert true on the uniquely named heartbeat file so retries are safe."
   ],
   "known_issues": [
-    "Historical workflow logs from 2026-09-29 and earlier returned HTTP 410 (past GitHub's 90-day retention window).",
-    "No schedule-triggered run of the new workflow observed yet."
+    "Historical logs from September 2026 and earlier are expired (HTTP 410).",
+    "No schedule-triggered run of the new workflow observed as of 2026-12-31T21:35Z (16:17 UTC slot not yet fired)."
   ],
   "secrets": [
     "SUPABASE_URL",
     "SUPABASE_ANON_KEY",
     "SUPABASE_SERVICE_ROLE_KEY"
   ],
-  "last_updated": "2026-12-31T13:59:14Z",
-  "last_session_note": "Review and hardening done; tests, heartbeat and keepalive dispatched successfully."
+  "last_updated": "2026-12-31T21:35:00Z",
+  "last_session_note": "Independent re-verification passed; only the first scheduled run remains unobserved."
 }

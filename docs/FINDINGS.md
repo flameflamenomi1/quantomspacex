@@ -52,3 +52,9 @@
 - Decision: success summary is a run annotation, because it can be read through the API without downloading logs (the log host was blocked in the build sandbox).
 - Decision: replaced the outdated section 6 of `SUPABASE_SETUP_GUIDE.md`.
 - Not yet observed: a run started by the schedule itself.
+
+## 2026-12-31T21:35:00Z — Independent re-verification
+- Manual Supabase Heartbeat run `53041649025`: success. Annotation shows private bucket, write confirmed by listing, 1 older file deleted, 1 row read. All 6 unit tests pass locally.
+- No credential used in this task appears in git history.
+- No `schedule` run of the new workflow has appeared, although the 16:17 UTC slot passed over 5 hours ago. GitHub can delay or drop scheduled runs (old runs show irregular times, e.g. 22:51 and 11:57 for a 6-hourly cron). The workflow is on `main`. Decision: keep the cron unchanged, since there is no evidence it is wrong; the owner should check for a `schedule` run after 1 January.
+- Decision: removed committed `__pycache__` and ignored it.
