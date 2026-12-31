@@ -9,11 +9,12 @@
     "Re-enabled workflow ID 315745477 via the GitHub API.",
     "Verified live Supabase project is awake; created private 'heartbeat' bucket, uploaded timestamped file, confirmed via Storage list, pruned older heartbeat file, and executed SELECT on public.investment_plans (run 52975418881: success).",
     "Added monthly .github/workflows/repo-keepalive.yml ('23 3 1 * *' + workflow_dispatch) updating .github/keepalive/last-keepalive.txt with [skip ci] to prevent GitHub 60-day schedule auto-disable on this public repo; verified push succeeded (commit 2e9350e).",
-    "Created host-frontend/index.html placeholder (not part of the live site), docs/BUILD_PROMPT.md (redacted), and append-only docs/FINDINGS.md."
+    "Created host-frontend/index.html placeholder (not part of the live site), docs/BUILD_PROMPT.md (redacted), and append-only docs/FINDINGS.md.",
+    "Moved heartbeat to .github/scripts/heartbeat.py, added unit tests and Heartbeat Tests workflow, fixed upload retry and partial-cleanup handling, updated setup guide section 6; verified on Actions (run 52977409910)."
   ],
   "next_steps": [
-    "Owner should revoke the temporary GitHub fine-grained PAT provided for this session.",
-    "Optionally update SUPABASE_SETUP_GUIDE.md section 6 later so it reflects the new twice-daily verified heartbeat instead of the old 6-hour ping."
+    "Owner should revoke the temporary GitHub PAT.",
+    "Check that a scheduled (not manual) Supabase Heartbeat run appears after 04:17 or 16:17 UTC."
   ],
   "decisions": [
     "Replaced .github/workflows/supabase-keepalive.yml in place and re-enabled workflow ID 315745477 so only one Supabase heartbeat workflow exists in both git and the GitHub Actions UI.",
@@ -21,17 +22,19 @@
     "Used Python 3 stdlib (urllib) inside the workflow for safe JSON parsing, secret/URL redaction, and retry/backoff without shell-quoting bugs.",
     "Sent sb_secret_ keys in the apikey header only (sending Authorization: Bearer only for legacy 3-part JWT service_role keys).",
     "Used public.investment_plans (non-sensitive seeded plan tiers) for the 1-row SELECT check, never reading user/financial tables or writing to real app buckets.",
-    "Added [skip ci] to monthly keepalive commits on main; confirmed GitHub Pages deploys solely from gh-pages so no site redeploys are triggered."
+    "Added [skip ci] to monthly keepalive commits on main; confirmed GitHub Pages deploys solely from gh-pages so no site redeploys are triggered.",
+    "Publish HEARTBEAT_OK as a run annotation so it is readable via the API.",
+    "x-upsert true on the uniquely named heartbeat file so retries are safe."
   ],
   "known_issues": [
     "Historical workflow logs from 2026-09-29 and earlier returned HTTP 410 (past GitHub's 90-day retention window).",
-    "SUPABASE_SETUP_GUIDE.md still mentions the legacy 'every 6 hours' keep-alive description; left untouched to keep changes minimal."
+    "No schedule-triggered run of the new workflow observed yet."
   ],
   "secrets": [
     "SUPABASE_URL",
     "SUPABASE_ANON_KEY",
     "SUPABASE_SERVICE_ROLE_KEY"
   ],
-  "last_updated": "2026-12-31T13:45:30Z",
-  "last_session_note": "Both Supabase Heartbeat (run 52975418881) and Repo Activity Keep-Alive passed via workflow_dispatch on main. Supabase project is awake and verified end-to-end (private bucket create/check, upload, list confirm, older-file delete, PostgREST SELECT)."
+  "last_updated": "2026-12-31T13:59:14Z",
+  "last_session_note": "Review and hardening done; tests, heartbeat and keepalive dispatched successfully."
 }

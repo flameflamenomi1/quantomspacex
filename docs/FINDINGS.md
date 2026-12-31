@@ -44,3 +44,11 @@
   - `[4/4]` Read `public.investment_plans?select=id&limit=1` via PostgREST (HTTP 200, `rows_returned=1`).
   - Zero keys, URLs, or user data were printed.
   - Note: GitHub Pages deploys solely from `gh-pages` (`legacy`), so commits to `main` did not trigger a site redeploy.
+
+## 2026-12-31T13:59:13Z — Review pass and hardening
+- Re-checked the earlier work and moved the heartbeat into `.github/scripts/heartbeat.py` with unit tests (6 pass locally and in the `Heartbeat Tests` workflow).
+- Fixed: an upload retried after a lost response could fail falsely (now `x-upsert: true` on its own unique file). Fixed: a partial cleanup passed (now fails).
+- Heartbeat run `52977409910`: success; private bucket verified, write listed, 1 older file deleted, 1 row read.
+- Decision: success summary is a run annotation, because it can be read through the API without downloading logs (the log host was blocked in the build sandbox).
+- Decision: replaced the outdated section 6 of `SUPABASE_SETUP_GUIDE.md`.
+- Not yet observed: a run started by the schedule itself.
