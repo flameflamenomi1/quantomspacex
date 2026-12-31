@@ -1,0 +1,45 @@
+name: Repo Activity Keep-Alive
+
+# Public GitHub repositories auto-disable scheduled workflows after 60 days
+# with no repository commits. This workflow updates a dedicated keepalive file
+# on the default branch once a month (with [skip ci]) so scheduled workflows
+# stay enabled. GitHub Pages deploys only from `gh-pages`, so this never
+# triggers a site redeploy.
+on:
+  schedule:
+    - cron: '23 3 1 * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: repo-keepalive
+  cancel-in-progress: false
+
+jobs:
+  keepalive:
+    name: Refresh Repo Activity Timestamp
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout default branch
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Update dedicated keepalive file and push
+        run: |
+          set -eu
+          mkdir -p .github/keepalive
+          TS="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+          echo "$TS run=${GITHUB_RUN_ID:-manual}" > .github/keepalive/last-keepalive.txt
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add .github/keepalive/last-keepalive.txt
+          if git diff --cached --quiet; then
+            echo "No changes to commit."
+            exit 0
+          fi
+          git commit -m "chore(keepalive): refresh repo activity [skip ci]"
+          git push origin main
